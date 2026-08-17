@@ -4,6 +4,7 @@ import sys
 import subprocess
 from configparser import ConfigParser
 from setuptools.command.build_ext import build_ext as _build_ext
+import re
 
 # Default values in case setup.cfg is not available
 DEFAULT_INCLUDE_DIRS = [
@@ -75,10 +76,41 @@ class SwigCommand(Command):
         pass
 
     def run(self):
-        # Find indiclientpython.i
-        swig_file = "indiclientpython.i"
-        search_paths = [".", "/pyindi-client"]
+        # Choose the correct indiclient .i based on SWIG version.
+        # Allow overriding the choice with environment variable PYINDI_SWIG_FILE.
+        env_override = os.environ.get("PYINDI_SWIG_FILE")
+        swig_file = None
 
+        if env_override:
+            swig_file = env_override
+            print(f"Using SWIG file from PYINDI_SWIG_FILE: {swig_file}")
+        else:
+            try:
+                out = subprocess.check_output(["swig", "-version"], stderr=subprocess.STDOUT).decode()
+                m = re.search(r"SWIG Version (\d+)\.(\d+)(?:\.(\d+))?", out)
+                if m:
+                    major = int(m.group(1))
+                    minor = int(m.group(2))
+                    patch = int(m.group(3)) if m.group(3) else 0
+                    ver = (major, minor, patch)
+                else:
+                    ver = (0, 0, 0)
+                print(f"Detected SWIG version: {ver[0]}.{ver[1]}.{ver[2]}")
+                # If SWIG >= 4.3.0 use the swig4-specific .i file, otherwise use the original
+                if ver >= (4, 3, 0):
+                    swig_file = "indiclientpython_swig4.i"
+                else:
+                    swig_file = "indiclientpython.i"
+                print(f"Selected SWIG interface file: {swig_file}")
+            except FileNotFoundError:
+                print("Error: SWIG not found. Please install SWIG.")
+                sys.exit(1)
+            except subprocess.CalledProcessError as e:
+                print(f"Warning: could not determine SWIG version: {e}. Falling back to indiclientpython.i")
+                swig_file = "indiclientpython.i"
+
+        # Find the chosen swig_file
+        search_paths = [".", "/pyindi-client"]
         swig_file_path = None
         for path in search_paths:
             full_path = os.path.join(path, swig_file)
@@ -87,9 +119,7 @@ class SwigCommand(Command):
                 break
 
         if not swig_file_path:
-            print(
-                f"Error: {swig_file} not found in any of the search paths: {search_paths}"
-            )
+            print(f"Error: {swig_file} not found in any of the search paths: {search_paths}")
             print(f"Current directory: {os.getcwd()}")
             print(f"Directory contents: {os.listdir('.')}")
             sys.exit(1)
