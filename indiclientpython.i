@@ -59,6 +59,7 @@
 %ignore INDI::PropertyView::vapply;
 %ignore INDI::PropertyView::vdefine;
 
+%include <indiwidgetview.h>
 %include <indipropertyview.h>
 
 %exception {
@@ -68,8 +69,62 @@
       SWIG_exception(SWIG_IndexError, "Index out of bounds");
     }
 }
-%extend INDI::PropertyView {
-  const INDI::WidgetView<T> * __getitem__(int index) {
+
+/* Provide index and len helpers for each concrete PropertyView specialization */
+%extend INDI::PropertyView<IText> {
+  const INDI::WidgetView<IText> * __getitem__(int index) {
+    if (index >= $self->count()) {
+      throw std::out_of_range("Index out of bounds");
+    }
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->count();
+  }
+}
+
+%extend INDI::PropertyView<INumber> {
+  const INDI::WidgetView<INumber> * __getitem__(int index) {
+    if (index >= $self->count()) {
+      throw std::out_of_range("Index out of bounds");
+    }
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->count();
+  }
+}
+
+%extend INDI::PropertyView<ISwitch> {
+  const INDI::WidgetView<ISwitch> * __getitem__(int index) {
+    if (index >= $self->count()) {
+      throw std::out_of_range("Index out of bounds");
+    }
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->count();
+  }
+}
+
+%extend INDI::PropertyView<ILight> {
+  const INDI::WidgetView<ILight> * __getitem__(int index) {
+    if (index >= $self->count()) {
+      throw std::out_of_range("Index out of bounds");
+    }
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->count();
+  }
+}
+
+%extend INDI::PropertyView<IBLOB> {
+  const INDI::WidgetView<IBLOB> * __getitem__(int index) {
     if (index >= $self->count()) {
       throw std::out_of_range("Index out of bounds");
     }
@@ -110,8 +165,53 @@
 
 %include <indipropertybasic.h>
 
-%extend INDI::PropertyBasic {
-  const INDI::WidgetView<T> * __getitem__(int index) throw(std::out_of_range) {
+/* Provide indexed accessors for each concrete PropertyBasic specialization */
+%extend INDI::PropertyBasic<IText> {
+  const INDI::WidgetView<IText> * __getitem__(int index) throw(std::out_of_range) {
+    if (index >= $self->size()) throw std::out_of_range("PropertyBasic index out of bounds");
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->size();
+  }
+}
+
+%extend INDI::PropertyBasic<INumber> {
+  const INDI::WidgetView<INumber> * __getitem__(int index) throw(std::out_of_range) {
+    if (index >= $self->size()) throw std::out_of_range("PropertyBasic index out of bounds");
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->size();
+  }
+}
+
+%extend INDI::PropertyBasic<ISwitch> {
+  const INDI::WidgetView<ISwitch> * __getitem__(int index) throw(std::out_of_range) {
+    if (index >= $self->size()) throw std::out_of_range("PropertyBasic index out of bounds");
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->size();
+  }
+}
+
+%extend INDI::PropertyBasic<ILight> {
+  const INDI::WidgetView<ILight> * __getitem__(int index) throw(std::out_of_range) {
+    if (index >= $self->size()) throw std::out_of_range("PropertyBasic index out of bounds");
+    return $self->at(index);
+  }
+
+  int __len__() {
+    return $self->size();
+  }
+}
+
+%extend INDI::PropertyBasic<IBLOB> {
+  const INDI::WidgetView<IBLOB> * __getitem__(int index) throw(std::out_of_range) {
     if (index >= $self->size()) throw std::out_of_range("PropertyBasic index out of bounds");
     return $self->at(index);
   }
@@ -232,4 +332,4 @@ B_ONLY
     void sendOneBlobFromBuffer(const char *name, const char *type, char *data, long len) {
       $self->sendOneBlob(name, len, type, (void*)(data));
     }
-}
+ }
