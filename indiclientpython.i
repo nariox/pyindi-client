@@ -136,18 +136,6 @@
   }
 }
 
-%template(PropertyViewText)   INDI::PropertyView<IText>;
-%template(PropertyViewNumber) INDI::PropertyView<INumber>;
-%template(PropertyViewSwitch) INDI::PropertyView<ISwitch>;
-%template(PropertyViewLight)  INDI::PropertyView<ILight>;
-%template(PropertyViewBlob)   INDI::PropertyView<IBLOB>;
-
-%template(WidgetViewText)     INDI::WidgetView<IText>;
-%template(WidgetViewNumber)   INDI::WidgetView<INumber>;
-%template(WidgetViewSwitch)   INDI::WidgetView<ISwitch>;
-%template(WidgetViewLight)    INDI::WidgetView<ILight>;
-%template(WidgetViewBlob)     INDI::WidgetView<IBLOB>;
-
 // INDI::Property - generic container for INDI properties
 %ignore INDI::Property::apply;
 %ignore INDI::Property::define;
