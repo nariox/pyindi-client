@@ -70,6 +70,13 @@
     }
 }
 
+/* Instantiate WidgetView templates so SWIG wraps their methods */
+%template(WidgetViewText)     INDI::WidgetView<IText>;
+%template(WidgetViewNumber)   INDI::WidgetView<INumber>;
+%template(WidgetViewSwitch)   INDI::WidgetView<ISwitch>;
+%template(WidgetViewLight)    INDI::WidgetView<ILight>;
+%template(WidgetViewBlob)     INDI::WidgetView<IBLOB>;
+
 /* Provide index and len helpers for each concrete PropertyView specialization */
 %extend INDI::PropertyView<IText> {
   const INDI::WidgetView<IText> * __getitem__(int index) {
