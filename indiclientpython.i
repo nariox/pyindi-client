@@ -70,6 +70,18 @@
     }
 }
 
+/* Disable problematic copy constructors for WidgetView to avoid template compilation issues with SWIG 4.3+ and modern GCC */
+%feature("ignore") INDI::WidgetView<IText>::WidgetView(const INDI::WidgetView &);
+%feature("ignore") INDI::WidgetView<IText>::WidgetView(INDI::WidgetView &&);
+%feature("ignore") INDI::WidgetView<INumber>::WidgetView(const INDI::WidgetView &);
+%feature("ignore") INDI::WidgetView<INumber>::WidgetView(INDI::WidgetView &&);
+%feature("ignore") INDI::WidgetView<ISwitch>::WidgetView(const INDI::WidgetView &);
+%feature("ignore") INDI::WidgetView<ISwitch>::WidgetView(INDI::WidgetView &&);
+%feature("ignore") INDI::WidgetView<ILight>::WidgetView(const INDI::WidgetView &);
+%feature("ignore") INDI::WidgetView<ILight>::WidgetView(INDI::WidgetView &&);
+%feature("ignore") INDI::WidgetView<IBLOB>::WidgetView(const INDI::WidgetView &);
+%feature("ignore") INDI::WidgetView<IBLOB>::WidgetView(INDI::WidgetView &&);
+
 /* Instantiate WidgetView templates so SWIG wraps their methods */
 %template(WidgetViewText)     INDI::WidgetView<IText>;
 %template(WidgetViewNumber)   INDI::WidgetView<INumber>;
