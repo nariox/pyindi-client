@@ -57,6 +57,20 @@
 %ignore INDI::PropertyView::vapply;
 %ignore INDI::PropertyView::vdefine;
 
+// SWIG >= 4.2 generates invalid wrapper code for the copy/move constructors of
+// the explicit WidgetView<IXXX> specializations: the constructor parameter is
+// declared with the injected-class-name and emitted as 'INDI::WidgetView'
+// without template arguments. Drop them here; the Python proxies never need
+// them: widgets are always accessed through the Property/PropertyView.
+// The patterns must use the same unqualified injected-class-name form that the
+// declarations use, and must precede %include <indipropertyview.h>.
+namespace INDI
+{
+template <typename> struct WidgetView;
+%ignore WidgetView::WidgetView(const WidgetView &);
+%ignore WidgetView::WidgetView(WidgetView &&);
+}
+
 %include <indipropertyview.h>
 
 %exception {
@@ -184,6 +198,11 @@ B_ONLY
  };
 
 
+// getblobdata() creates a Python object, so the wrapper must NOT release the
+// GIL around it (SWIG >= 4.2 releases it by default around wrapped calls,
+// which crashes on CPython 3.13+). %clearnothreadallow restores the default
+// (GIL released) behavior for all subsequent functions.
+%feature("nothreadallow");
 %extend IBLOB {
   PyObject *getblobdata() {
     PyObject *result;
@@ -192,6 +211,7 @@ B_ONLY
     return result;
   }
  };
+%clearnothreadallow;
 
 
 %ignore INDI::Properties::at;
